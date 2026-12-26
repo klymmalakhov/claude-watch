@@ -18,7 +18,24 @@ jobs:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - run: ./gradlew test assembleDebug
+      - name: Take the signing key from the secrets
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ] && [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::notice::No signing secrets, so this APK has a throwaway debug key and does not install over other builds."
+            exit 0
+          fi
+          if [ -z "$SIGNING_KEY" ] || [ -z "$SIGNING_PASSWORD" ]; then
+            echo "::error::Only one of the secrets SIGNING_KEY and SIGNING_PASSWORD is set. Set both, see Signing in README.md."
+            exit 1
+          fi
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/signing.keystore"
+          echo "SIGNING_KEY_FILE=$RUNNER_TEMP/signing.keystore" >> "$GITHUB_ENV"
+      - run: ./gradlew lint test assembleDebug
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
       - uses: actions/upload-artifact@v7
         with:
           name: watch-probe-debug
