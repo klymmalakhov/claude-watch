@@ -1,8 +1,8 @@
 name: release
 
+# Actions, release, Run workflow. The version comes from app/build.gradle.kts.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -35,6 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk="claude-watch-$GITHUB_REF_NAME.apk"
+          tag="v$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+          apk="claude-watch-$tag.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          gh release create "$GITHUB_REF_NAME" "$apk" --verify-tag --generate-notes
+          gh release create "$tag" "$apk" --target "$GITHUB_SHA" --generate-notes

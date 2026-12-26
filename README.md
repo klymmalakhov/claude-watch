@@ -98,7 +98,7 @@ Open the folder in Android Studio, or use JDK 17 and the Android SDK:
 ./gradlew lint            # app/build/reports/lint-results-debug.html
 ```
 
-GitHub Actions runs lint and all tests for every pull request and every push to `main`, and attaches the debug APK to the run. A tag like `v0.1.2` creates a release with a signed APK. Before a new tag, raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+GitHub Actions runs lint and all tests for every pull request and every push to `main`, and attaches the debug APK to the run. To publish a version, raise `versionCode` and `versionName` in `app/build.gradle.kts`, then open Actions, release, Run workflow. It builds a signed APK and creates the release with its tag.
 
 The debug build is a separate app, `dev.klym.watchprobe.dev`, and installs next to the release. Only one of them can hold the call redirection role, so repeat step 2 of the [setup](#setup) in the one you want to use.
 
