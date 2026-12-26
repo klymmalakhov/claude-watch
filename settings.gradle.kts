@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "claude-watch"
-include(":app")
+include(":app", ":simulator")
