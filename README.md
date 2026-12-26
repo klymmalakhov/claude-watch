@@ -53,7 +53,7 @@ If you try another pair, please open an issue with the report from the app.
 
 The buttons are in Russian, so here they are with a translation.
 
-1. [Build](#build) the app and install it. On the phone it is called «Проверка часов» (Watch check).
+1. Install the APK from the [releases](https://github.com/klymmalakhov/claude-watch/releases), or [build](#build) it. On the phone it is called «Проверка часов» (Watch check).
 2. Tap «1. Дать разрешения» (Grant permissions) and allow the microphone, nearby devices and notifications.
 3. Tap «2. Включить перехват звонка» (Turn on call redirection) and choose the app. If Android says that the setting is restricted, open the phone settings, Apps, «Проверка часов», the menu with three dots, "Allow restricted settings", and tap the button again.
 4. Tap «3. Создать контакт «Клод»» and «4. Создать контакт «Клод Заметка»» to save both contacts.
@@ -95,9 +95,23 @@ Open the folder in Android Studio, or use JDK 17 and the Android SDK:
 ```sh
 ./gradlew assembleDebug   # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew test            # unit tests and the call simulator, about 4 minutes
+./gradlew lint            # app/build/reports/lint-results-debug.html
 ```
 
-Every push is built by GitHub Actions. The APK is attached to the run. It is signed with a throwaway debug key, so uninstall the previous build before you install it.
+GitHub Actions runs lint and all tests for every pull request and every push to `main`, and attaches the debug APK to the run. A tag like `v0.1.2` creates a release with a signed APK. Before a new tag, raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+
+The debug build is a separate app, `dev.klym.watchprobe.dev`, and installs next to the release. Only one of them can hold the call redirection role, so repeat step 2 of the [setup](#setup) in the one you want to use.
+
+### Signing
+
+One constant key signs both builds in GitHub Actions, so each APK installs over the previous one of the same kind. It comes from two repository secrets:
+
+| Secret | What |
+| :- | :- |
+| `SIGNING_KEY` | A PKCS12 keystore in Base64, the key inside has the alias `claude-watch` |
+| `SIGNING_PASSWORD` | The password of the keystore |
+
+Without them, for example in a fork, the debug build uses the usual debug key, and a new one is made for every run. Uninstall the previous build before you install such an APK. The release job stops with an error.
 
 ## Tests
 
@@ -108,7 +122,7 @@ It goes through 30 calls: three in a row, a hang-up at every stage, a call that 
 ## Project layout
 
 ```text
-app/          Android app, plain Java, no dependencies
+app/          Android app, Java and Kotlin, no libraries except the Kotlin one
 simulator/    fake Android classes and call tests
 docs/adr/     decisions and the reasons for them
 SPEC.md       what the first full version has to do
