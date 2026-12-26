@@ -1,0 +1,11 @@
+.gradle/
+build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+
+# signing keys and recordings stay on my machine
+*.jks
+*.keystore
+*.wav
